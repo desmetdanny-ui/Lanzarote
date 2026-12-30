@@ -657,7 +657,7 @@ textarea.notitie::placeholder { color: #BDB5AC; }
       <div class="ov-rij"><div class="ov-dag">Wo 6 jan</div><div class="ov-txt">Feestdag — zwembad, of Papagayo bij weinig wind</div><div class="badge b-buurt">Strand</div></div>
       <div class="ov-rij"><div class="ov-dag">Do 7 jan</div><div class="ov-txt">Timanfaya Nationaal Park &amp; La Geria</div><div class="badge b-eiland">Eiland</div></div>
       <div class="ov-rij"><div class="ov-dag">Vr 8 jan</div><div class="ov-txt">Rustdag — massage, zwembad</div><div class="badge b-hotel">Rust</div></div>
-      <div class="ov-rij"><div class="ov-dag">Za 9 jan</div><div class="ov-txt">Mirador del Río &amp; markt in Haría — terug rond 15u</div><div class="badge b-eiland">Eiland</div></div>
+      <div class="ov-rij"><div class="ov-dag">Za 9 jan</div><div class="ov-txt">Mirador del Río &amp; markt in Haría — optie: Jameos del Agua</div><div class="badge b-eiland">Eiland</div></div>
       <div class="ov-rij"><div class="ov-dag">Zo 10 jan</div><div class="ov-txt">Reservedag — wat door het weer niet lukte</div><div class="badge b-buurt">Vrij</div></div>
       <div class="ov-rij"><div class="ov-dag">Ma 11 jan</div><div class="ov-txt">Volledig vrije dag — geen auto, enkel hotel</div><div class="badge b-hotel">Hotel</div></div>
       <div class="ov-rij"><div class="ov-dag">Di 12 jan</div><div class="ov-txt">Vertrek — SN3788 om 18:15</div><div class="badge b-hotel">Vertrek</div></div>
@@ -910,7 +910,7 @@ textarea.notitie::placeholder { color: #BDB5AC; }
     <div class="card-hdr" style="background:#1A5228"><div class="card-hdr-titel">Vaste kosten — al geboekt</div><div class="card-hdr-datum">Gekende bedragen</div></div>
     <div class="card-body">
       <div class="tb"><div class="tb-wat"><strong>SN3787 + SN3788 — Brussel ↔ Lanzarote</strong><p>2 personen retour</p><div style="display:flex;align-items:center;gap:8px;margin-top:8px"><span style="font-size:.78rem;color:var(--muted)">€</span><input type="number" id="b-vluchten" placeholder="bedrag" oninput="herbereken()" style="width:120px;border:1.5px solid var(--line);border-radius:8px;padding:6px 10px;font-size:.82rem;font-family:'Inter',sans-serif;"></div></div></div>
-      <div class="tb"><div class="tb-wat"><strong>Hotel — 10 nachten</strong><p>Privilegekamer All Inclusive, 2 personen, incl. 15% korting · boeking 2301-019614</p><div style="display:flex;align-items:center;gap:8px;margin-top:8px"><span style="font-size:.78rem;color:var(--muted)">€</span><input type="number" id="b-hotel" placeholder="bedrag" oninput="herbereken()" style="width:120px;border:1.5px solid var(--line);border-radius:8px;padding:6px 10px;font-size:.82rem;font-family:'Inter',sans-serif;"></div></div></div>
+      <div class="tb"><div class="tb-wat"><strong>Hotel — 10 nachten</strong><p>Privilegekamer All Inclusive, 2 personen, vooruitbetaald · boeking 2301ROEOWAZONOGKG</p><div style="display:flex;align-items:center;gap:8px;margin-top:8px"><span style="font-size:.78rem;color:var(--muted)">€</span><input type="number" id="b-hotel" placeholder="bedrag" oninput="herbereken()" style="width:120px;border:1.5px solid var(--line);border-radius:8px;padding:6px 10px;font-size:.82rem;font-family:'Inter',sans-serif;"></div></div></div>
     </div>
   </div>
   <div class="card">
@@ -1000,15 +1000,15 @@ const DEFAULT_VLUCHT_TERUG = {maatschappij:'SN 3788', van:'Lanzarote (ACE)', naa
 const DEFAULT_HOTEL = {naam:'H10 Rubicón Horizons Collection', adres:'Playa Blanca, Yaiza, Lanzarote', kenmerken:'5 sterren · Privilege All Inclusive · Eigen Privilege zwembad met bistro bar · Blue Moon restaurant + meerdere à la carte · Avondanimatie: shows, live muziek, thema-avonden · Taxi naar centrum ±€5, bus €1,50', mapsQuery:'H10 Rubicon Horizons Collection Playa Blanca Lanzarote'};
 
 const DEFAULT_HOTELBOEKING = {
-  boekingsnr:'2301-019614',
+  boekingsnr:'2301ROEOWAZONOGKG (op de bevestiging: 22599588)',
   checkin:'Zaterdag 2 januari 2027',
   checkout:'Dinsdag 12 januari 2027',
   nachten:'10 nachten · 2 volwassenen',
   kamer:'Privilegekamer (lang verblijf, alles inclusief)',
-  prijs:'Totaal € 3.832,40 vóór korting · 10% H10-Ontsnapping (−€383,20) + 5% H10-Beloningen (−€191,60)',
-  totaal:'€ 3.257,50 incl. belastingen',
-  betaalwijze:'Kaart — te betalen in het hotel',
-  extra:'H10 Rewards kaart 900000083880 · gast: Danny Desmet · tel. (32) 476 75 89 90'
+  prijs:'Vooruitbetaald tarief, niet terugbetaalbaar',
+  totaal:'€ 2.988,13 incl. belastingen',
+  betaalwijze:'Betaald via link van H10 (november 2026)',
+  extra:'<strong>Breng de kredietkaart mee waarmee je betaald hebt: het hotel vraagt ze bij aankomst.</strong> H10 Rewards kaart 900000083880 · gast: Danny Desmet · tel. (32) 476 75 89 90'
 };
 const DEFAULT_HUURWAGEN = {
   maatschappij:'AutoReisen',
@@ -1166,9 +1166,15 @@ const DEFAULT_ACTIVITEITEN = {
       "link": "https://maps.google.com/?q=Plaza+Leon+y+Castillo+Haria+Lanzarote"
     },
     {
+      "tijd": "Optie",
+      "titel": "Jameos del Agua — na de lunch",
+      "tekst": "±20 min van Haría. Lavagrot met ondergronds meer, elke dag open vanaf 10 uur, laatste toegang 17:15. Entree vanaf €17 p.p. Veel trappen. Geen zin meer? Dan kan het zondag nog.",
+      "link": "https://maps.google.com/?q=Jameos+del+Agua+Lanzarote"
+    },
+    {
       "tijd": "13:45",
       "titel": "Terug hotel — rond 15 uur",
-      "tekst": "Ruim 1 uur rijden.",
+      "tekst": "Ruim 1 uur rijden. Met Jameos del Agua erbij wordt het rond 16:30.",
       "link": "https://maps.google.com/?saddr=Haria+Lanzarote&daddr=H10+Rubicon+Horizons+Collection+Playa+Blanca"
     }
   ],
@@ -1182,7 +1188,7 @@ const DEFAULT_ACTIVITEITEN = {
     {
       "tijd": "Optie",
       "titel": "Jameos del Agua",
-      "tekst": "±55 km, 1 uur rijden. Lavagrot met ondergronds meer. Entree vanaf €17 p.p. Veel trappen, moeilijk toegankelijk.",
+      "tekst": "Als het zaterdag niet lukte. ±55 km, 1 uur rijden. Lavagrot met ondergronds meer. Entree vanaf €17 p.p. Veel trappen, moeilijk toegankelijk.",
       "link": "https://maps.google.com/?q=Jameos+del+Agua+Lanzarote"
     },
     {
@@ -1491,7 +1497,7 @@ window.voegPakItemToe = function(){
 };
 
 const BUDGET_IDS = ['b-vluchten','b-hotel','b-auto','b-uitstap','b-eten','b-shop','b-div'];
-const DEFAULT_BUDGET = { 'b-hotel':'3257.50', 'b-auto':'191.34' };
+const DEFAULT_BUDGET = { 'b-hotel':'2988.13', 'b-auto':'191.34' };
 
 onSnapshot(guideDocRef, (snap) => {
   guideData = snap.exists() ? snap.data() : {};
