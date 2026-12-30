@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Cijfertafel</title>
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Cijfertafel">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<meta name="theme-color" content="#173f3d">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" href="icon-192.png">
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;overflow:hidden;overscroll-behavior:none;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;color:#17302f;background:#173f3d;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+button{font:inherit;font-weight:600;border:0;border-radius:12px;padding:12px 18px;min-height:48px;background:#e8ded0;color:#17302f;cursor:pointer;touch-action:manipulation}
+button.hoofd{background:#e9a23b;color:#231500}
+button:disabled{opacity:.45}
+button:focus-visible,input:focus-visible{outline:3px solid #fff;outline-offset:2px}
+#spel{position:fixed;inset:0;display:flex;flex-direction:column;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
+#balk{display:flex;align-items:center;gap:14px;padding:8px 12px;color:#f3ece0;font-size:16px;flex-wrap:wrap}
+.speler{padding:6px 12px;border-radius:10px;background:rgba(255,255,255,.08);white-space:nowrap}
+.speler.beurt{background:#e9a23b;color:#231500;font-weight:700}
+#balk .rek{margin-left:auto;display:flex;gap:10px;align-items:center}
+#balk button{min-height:40px;padding:6px 14px;background:rgba(255,255,255,.14);color:#fff}
+#klok{font-variant-numeric:tabular-nums;font-weight:700}
+#klok.kort{color:#ffb3a1}
+#tafel{flex:1;min-height:0;margin:0 10px;border-radius:16px;background:#23605c;overflow-y:auto;padding:12px;display:flex;flex-wrap:wrap;align-content:flex-start;gap:12px;--t:52px}
+#tafel.doel{box-shadow:inset 0 0 0 3px #e9a23b}
+#leeg{color:#cfe3df;margin:auto;font-size:18px;text-align:center;line-height:1.5;pointer-events:none}
+.set{display:flex;gap:2px;padding:5px;border-radius:10px;border:2px solid transparent;background:rgba(0,0,0,.14)}
+.set.fout{border:2px dashed #ff9d86}
+.set.doel{border:2px solid #e9a23b;background:rgba(233,162,59,.25)}
+.steen{width:var(--t);height:calc(var(--t)*1.3);border-radius:calc(var(--t)*.16);background:#fff;box-shadow:0 2px 0 #c3ccca,0 3px 5px rgba(0,0,0,.25);display:flex;flex-direction:column;align-items:center;justify-content:center;font-weight:800;font-size:calc(var(--t)*.56);line-height:1;touch-action:none;position:relative;flex:none;cursor:pointer;font-variant-numeric:tabular-nums}
+.steen i{font-style:normal;font-size:calc(var(--t)*.3);margin-top:calc(var(--t)*.08);line-height:1}
+.k0{color:#c42127}.k1{color:#1259b5}.k2{color:#1d7a3a}.k3{color:#222}.kj{color:#7b2d8e}
+.steen.nieuw{background:#fff3d6}
+.steen.vers{box-shadow:0 0 0 4px #e9a23b}
+.steen.kies{transform:translateY(-8px);box-shadow:0 0 0 4px #e9a23b,0 6px 10px rgba(0,0,0,.35)}
+.steen.weg{opacity:.25}
+#geest{position:fixed;left:0;top:0;pointer-events:none;z-index:50;display:flex;gap:2px;--t:56px;opacity:.93}
+#plank{margin:10px 10px 0;padding:14px 10px 10px;border-radius:16px;background:#d9c7a8;display:flex;flex-wrap:wrap;gap:6px;min-height:92px;max-height:36vh;overflow-y:auto;align-content:flex-start;--t:56px}
+#plank.doel{box-shadow:inset 0 0 0 4px #e9a23b}
+#knoppen{display:flex;gap:10px;padding:10px;align-items:center;flex-wrap:wrap}
+#klaar{margin-left:auto}
+#melding{flex:1;min-width:170px;color:#fff;font-size:16px;line-height:1.35}
+.scherm{position:fixed;inset:0;z-index:100;background:#173f3d;color:#f3ece0;overflow-y:auto;display:flex;flex-direction:column;align-items:center;text-align:center;padding:max(24px,env(safe-area-inset-top)) 20px max(24px,env(safe-area-inset-bottom))}
+.scherm>.in{margin:auto;width:100%;max-width:640px;display:flex;flex-direction:column;gap:16px;align-items:center}
+.scherm h1{font-size:34px;margin:0;line-height:1.15}.scherm p{font-size:19px;line-height:1.45;margin:0}
+.scherm .klein{font-size:16px;color:#bcd4d0}
+.rij{display:flex;gap:12px;flex-wrap:wrap;justify-content:center}
+.scherm button{font-size:19px;min-height:56px;padding:14px 26px}
+label{font-size:17px;display:flex;flex-direction:column;gap:6px;text-align:left}
+input,select{font:inherit;font-size:19px;padding:12px;border-radius:10px;border:0;background:#fff;color:#17302f;width:230px;-webkit-user-select:text;user-select:text}
+#qr{background:#fff;padding:0;border-radius:14px;width:min(66vh,84vw);height:min(66vh,84vw);display:block;image-rendering:pixelated}
+video{width:min(58vh,84vw);height:min(58vh,84vw);object-fit:cover;border-radius:14px;background:#000}
+.wit{background:#fff;color:#17302f}
+.regels{text-align:left}.regels li{font-size:18px;line-height:1.45;margin-bottom:8px}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<div id="spel" hidden>
+  <div id="balk"><span class="speler" id="s0"></span><span class="speler" id="s1"></span><span id="pot"></span>
+    <span class="rek"><span id="klok"></span><button id="menu">Menu</button></span></div>
+  <div id="tafel" aria-label="Tafel"></div>
+  <div id="plank" aria-label="Jouw stenen"></div>
+  <div id="knoppen">
+    <button id="opKleur">Op kleur</button><button id="opCijfer">Op cijfer</button>
+    <button id="undo">Zet terug</button><button id="reset">Beurt opnieuw</button>
+    <div id="melding" role="status" aria-live="polite"></div>
+    <button id="codeTonen">Toon code</button><button id="klaar" class="hoofd">Klaar</button>
+  </div>
+</div>
+<div id="scherm" class="scherm"><div class="in" id="in"></div></div>
+<script src="qrcode.js"></script>
+<script src="jsqr.js"></script>
+<script src="spel.js"></script>
+</body>
+</html>
