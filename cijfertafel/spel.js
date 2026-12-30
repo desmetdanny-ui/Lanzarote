@@ -48,6 +48,17 @@ function normaal(ids){
   return [ids];
 }
 
+/* Losse stenen of stukjes die samen een geldige reeks vormen, vanzelf aan elkaar leggen */
+function voegSamen(tafel){
+  let t = tafel.map(s => [...s]);
+  for(;;){
+    const los = t.map((s, i) => i).filter(i => !schik(t[i])); let beste = null;
+    for(let a = 0; a < los.length; a++) for(let b = a + 1; b < los.length; b++){ const g = schik(los.slice(a, b + 1).flatMap(i => t[i])); if(g && (!beste || g.ids.length > beste.g.ids.length)) beste = {i:los.slice(a, b + 1), g}; }
+    if(!beste) return t;
+    t = t.flatMap((s, i) => i === beste.i[0] ? [beste.g.ids] : beste.i.includes(i) ? [] : [s]);
+  }
+}
+
 /* ===== Spelstand ===== */
 let G = null, T = null, kies = new Set(), sleep = null, klokId = null, klokEinde = 0;
 const $ = id => document.getElementById(id);
@@ -76,7 +87,7 @@ const gelegd = () => G.hand[G.beurt].filter(id => !T.hand.includes(id));
 function controle(){
   const n = gelegd();
   if(!n.length) return 'Je hebt nog geen steen gelegd.';
-  if(T.tafel.some(s => !schik(s))) return 'De reeksen met een stippellijn kloppen nog niet.';
+  if(T.tafel.some(s => !schik(s))) return 'Wat een stippellijn heeft, is nog geen geldige reeks. Leg minstens drie stenen tegen elkaar.';
   if(!G.open[G.beurt]){
     const oud = G.tafel.map(s => [...s].sort().join()), nieuw = T.tafel.map(s => [...s].sort().join());
     if(oud.some(s => !nieuw.includes(s))) return 'Voor je eerste keer mag je enkel eigen stenen gebruiken. Laat de tafel zoals ze was.';
@@ -98,6 +109,7 @@ function verplaats(ids, doel){
   else if(doel.soort === 'set'){ const s = T.tafel[doel.i]; s.splice(Math.min(doel.pos == null ? s.length : doel.pos, s.length), 0, ...ids); geraakt.add(doel.i); }
   else { T.tafel.push([...ids]); geraakt.add(T.tafel.length - 1); }
   T.tafel = T.tafel.flatMap((s, i) => !s.length ? [] : geraakt.has(i) ? normaal(s) : [s]);
+  if(doel.soort !== 'hand') T.tafel = voegSamen(T.tafel);
   if(!(doel.soort === 'hand' && uitHand) && JSON.stringify([T.hand, T.tafel]) !== voor) T.terug.push(voor);
   kies.clear(); melding(''); bewaar(); teken();
 }
@@ -111,7 +123,7 @@ function klaar(){
   if(T.genomen !== null){ volgende(); return; }
   if(!gelegd().length && !T.terug.length){ neem(); return; }
   if(!gelegd().length){ melding('Je hebt de tafel verschoven maar niets gelegd. Tik op “Beurt opnieuw” en neem dan een steen.'); return; }
-  const f = controle(); if(f){ melding(f); return; }
+  T.tafel = voegSamen(T.tafel); const f = controle(); if(f){ melding(f); bewaar(); teken(); melding(f); return; }
   G.hand[G.beurt] = [...T.hand]; G.tafel = T.tafel.map(s => [...s]); G.open[G.beurt] = 1; G.pas = 0;
   if(!T.hand.length){ einde(G.beurt); return; }
   volgende();
@@ -131,7 +143,7 @@ function zetKlok(){
   stopKlok(); if(!G.tijd) return; klokEinde = Date.now() + G.tijd * 1000;
   const tik = () => { const s = Math.max(0, Math.ceil((klokEinde - Date.now()) / 1000)); $('klok').textContent = Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); $('klok').className = s <= 10 ? 'kort' : '';
     if(s <= 0){ stopKlok(); if(sleep){ sleep.geest && sleep.geest.remove(); sleep = null; } if(!T || T.genomen !== null) return;
-      if(gelegd().length && !controle()){ klaar(); return; }
+      T.tafel = voegSamen(T.tafel); if(gelegd().length && !controle()){ klaar(); return; }
       neem(); if(T) melding('De tijd is om. ' + $('melding').textContent); } };
   klokId = setInterval(tik, 250); tik();
 }
@@ -163,13 +175,17 @@ function teken(){
 }
 
 /* ===== Slepen en tikken ===== */
-function onder(x, y){
+function onder(x, y, slepen){
   const e = document.elementFromPoint(x, y); if(!e) return null;
   const set = e.closest('.set');
   const index = (houder, assen) => { const l = [...houder.querySelectorAll('.steen')].filter(z => !z.classList.contains('weg')); let p = 0; for(const z of l){ const r = z.getBoundingClientRect(); if(assen ? (y > r.bottom || (y >= r.top && x > r.left + r.width / 2)) : x > r.left + r.width / 2) p++; } return p; };
   if(set) return {soort:'set', i:+set.dataset.i, pos:index(set), el:set};
   if(e.closest('#plank')) return {soort:'hand', pos:index($('plank'), true), el:$('plank')};
-  if(e.closest('#tafel')) return {soort:'nieuw', el:$('tafel')};
+  if(e.closest('#tafel')){
+    if(slepen){ let best = null; const z = parseFloat(getComputedStyle($('tafel')).getPropertyValue('--t'));
+      for(const s of document.querySelectorAll('#tafel .set')){ if(!s.querySelector('.steen:not(.weg)')) continue; const r = s.getBoundingClientRect(), a = Math.max(r.left - x, x - r.right, 0), b = Math.max(r.top - y, y - r.bottom, 0); if(a <= z && b <= z * .4 && (!best || a + b < best.a)) best = {a:a + b, s}; }
+      if(best) return {soort:'set', i:+best.s.dataset.i, pos:index(best.s), el:best.s}; }
+    return {soort:'nieuw', el:$('tafel')}; }
   return null;
 }
 const wisDoel = () => document.querySelectorAll('.doel').forEach(e => e.classList.remove('doel'));
@@ -187,11 +203,11 @@ function beweeg(e){
     document.querySelectorAll('#tafel .steen,#plank .steen').forEach(z => { if(sleep.ids.includes(+z.dataset.id)) z.classList.add('weg'); });
   }
   e.preventDefault(); sleep.geest.style.transform = 'translate(' + (e.clientX - 28) + 'px,' + (e.clientY - 60) + 'px)';
-  wisDoel(); const d = onder(e.clientX, e.clientY); if(d) d.el.classList.add('doel');
+  wisDoel(); const d = onder(e.clientX, e.clientY, true); if(d) d.el.classList.add('doel');
 }
 function los(e){
   if(!sleep || e.pointerId !== sleep.pid) return; const s = sleep; sleep = null; wisDoel();
-  if(s.geest){ const d = e.type === 'pointercancel' ? null : onder(e.clientX, e.clientY); s.geest.remove(); if(d) verplaats(s.ids, d); teken(); return; }
+  if(s.geest){ const d = e.type === 'pointercancel' ? null : onder(e.clientX, e.clientY, true); s.geest.remove(); if(d) verplaats(s.ids, d); teken(); return; }
   if(e.type === 'pointercancel' || Math.hypot(e.clientX - s.x, e.clientY - s.y) > 12) return;
   const d = onder(e.clientX, e.clientY); if(!d) return;
   const gekozen = [...document.querySelectorAll('.steen.kies')].map(z => +z.dataset.id);
